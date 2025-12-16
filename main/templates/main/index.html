@@ -1,0 +1,115 @@
+{% extends "main/base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<div style="display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; margin:20px 0;">
+    <a href="/?filter=all"
+       style="padding:12px 25px; border-radius:10px; text-decoration:none; font-weight:bold;
+              background-color:{% if filter_type == 'all' %}#007bff{% else %}#e0e0e0{% endif %};
+              color:{% if filter_type == 'all' %}white{% else %}black{% endif %};">
+        All
+    </a>
+
+    <a href="/?filter=trainers"
+       style="padding:12px 25px; border-radius:10px; text-decoration:none; font-weight:bold;
+              background-color:{% if filter_type == 'trainers' %}#007bff{% else %}#e0e0e0{% endif %};
+              color:{% if filter_type == 'trainers' %}white{% else %}black{% endif %};">
+        Trainers
+    </a>
+
+    <a href="/?filter=plans"
+       style="padding:12px 25px; border-radius:10px; text-decoration:none; font-weight:bold;
+              background-color:{% if filter_type == 'plans' %}#007bff{% else %}#e0e0e0{% endif %};
+              color:{% if filter_type == 'plans' %}white{% else %}black{% endif %};">
+        Workoutplans
+    </a>
+
+    <form method="get" style="display:flex; gap:10px; align-items:center; margin:0;">
+        <input type="text" name="q" placeholder="Search by name or experience..." 
+               value="{{ request.GET.q }}"
+               style="padding:10px; border-radius:8px; border:1px solid #ccc;">
+
+        <select name="rating" style="padding:10px; border-radius:8px; border:1px solid #ccc;">
+            <option value="">All Ratings</option>
+            <option value="5" {% if request.GET.rating == "5" %}selected{% endif %}>5⭐</option>
+            <option value="4" {% if request.GET.rating == "4" %}selected{% endif %}>4⭐ & up</option>
+            <option value="3" {% if request.GET.rating == "3" %}selected{% endif %}>3⭐ & up</option>
+            <option value="2" {% if request.GET.rating == "2" %}selected{% endif %}>2⭐ & up</option>
+            <option value="1" {% if request.GET.rating == "1" %}selected{% endif %}>1⭐ & up</option>
+        </select>
+
+        <select name="order" style="padding:10px; border-radius:8px; border:1px solid #ccc;">
+            <option value="">Sort Alphabetically</option>
+            <option value="asc" {% if request.GET.order == "asc" %}selected{% endif %}>A → Z</option>
+            <option value="desc" {% if request.GET.order == "desc" %}selected{% endif %}>Z → A</option>
+        </select>
+        <select name="order_rating" style="padding:10px; border-radius:8px; border:1px solid #ccc;">
+            <option value="">Sort by Rating</option>
+            <option value="high" {% if request.GET.order_rating == "high" %}selected{% endif %}>5 → 0</option>
+            <option value="low" {% if request.GET.order_rating == "low" %}selected{% endif %}>0 → 5</option>
+        </select>
+
+
+        <input type="hidden" name="filter" value="{{ filter_type }}">
+
+        <button type="submit" style="
+            padding:10px 20px; border-radius:8px; border:none; background:#007bff; color:white; cursor:pointer;
+            transition:0.3s;" 
+            onmouseover="this.style.background='#0056b3'" onmouseout="this.style.background='#007bff'">
+            Filter
+        </button>
+    </form>
+</div>
+
+
+{% if filter_type == "all" or filter_type == "trainers" %}
+<h2 style="text-align:center; margin-bottom:20px;">Our Trainers</h2>
+<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:30px; margin-bottom:40px;">
+    {% for trainer in trainers %}
+    <div style="border:1px solid #ccc; border-radius:10px; overflow:hidden; width:250px; box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+        {% if trainer.get_photo %}
+        <img src="{{ trainer.get_photo }}" alt="{{ trainer.name }}" style="width:100%; height:180px; object-fit:cover;">
+        {% else %}
+        <img src="/static/images/default_trainer.jpg" alt="No Image" style="width:100%; height:180px; object-fit:cover;">
+        {% endif %}
+
+        <div style="padding:15px;">
+            <h3>{{ trainer.name }} ({{ trainer.rating }}⭐)</h3>
+            <p><strong>Experience:</strong> {{ trainer.experience }} years</p>
+            <p><strong>Medals:</strong> {{ trainer.medals }}</p>
+            <a href="{% url 'trainer_detail' trainer.id %}"
+               style="padding:5px 10px; background-color:green; color:white; text-decoration:none; border-radius:5px;">
+                View Profile
+            </a>
+        </div>
+    </div>
+    {% empty %}
+    <p>There are no trainers yet.</p>
+    {% endfor %}
+</div>
+{% endif %}
+
+
+
+{% if filter_type == "all" or filter_type == "plans" %}
+<h2 style="text-align:center; margin-bottom:20px;">Workout Plans</h2>
+<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:20px;">
+    {% for plan in workoutplans %}
+    <div style="border:1px solid #ccc; border-radius:10px; padding:15px; width:220px; box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+        <h3>{{ plan.name }}</h3>
+        <p>{{ plan.description|truncatewords:15 }}</p>
+        <a href="{% url 'view_workoutplan' plan.id %}"
+           style="padding:5px 10px; background-color:blue; color:white; text-decoration:none; border-radius:5px;">
+            Details
+        </a>
+    </div>
+    {% empty %}
+    <p>There are no workout plans yet.</p>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}
+

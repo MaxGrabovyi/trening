@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+.button {
+  border-radius: 4px;
+  background-color: #f4511e;
+  color: #FFFFFF;
+  text-align: center;
+  font-size: 18px;
+  padding: 12px 20px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.5s;
+  text-transform: uppercase;
+  border: none;
+}
+
+.button:hover{
+    background-color: rgb(189, 0, 0);
+}
+
+.button span:first-child{
+    padding-left: 10px;
+    transition: all 0.5s;
+}
+
+.button:hover span:first-child{
+    padding-left: 0px;
+}
+
+.button span:last-child{
+    opacity: 0;
+    transition: all 0.5s;
+    padding-left: 0px;
+}
+
+.button:hover span:last-child {
+    opacity: 1;
+    padding-left: 10px;
+}
+</style>
+
+    <meta charset="UTF-8">
+    <title>Login | FitToLife</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: url("https://images.unsplash.com/photo-1558611848-73f7eb4001a1?w=1600") no-repeat center center/cover;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .box {
+            background: rgba(0, 0, 0, 0.75);
+            padding: 40px;
+            border-radius: 15px;
+            width: 350px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #ff4500;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #ff6000;
+        }
+
+        .back {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .back a {
+            color: #ffae75;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Login</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="username" placeholder="Enter your username" required>
+        <input type="password" name="password" placeholder="Enter your password" required>
+        <button class="btn" type="submit">Login</button>
+    </form>
+
+    <div class="back">
+        <a href="/">← Back to Home</a>
+    </div>
+</div>
+
+<div style="
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+">
+    <a href="{% url 'register' %}{% if next %}?next={{ next }}{% endif %}"
+       style="text-decoration:none;">
+        <button class="button">
+            <span>Register</span>
+            <span>&#11166;</span>
+        </button>
+    </a>
+</div>
+
+
+
+</body>
+</html>

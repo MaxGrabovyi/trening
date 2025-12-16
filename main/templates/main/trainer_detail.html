@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ trainer.name }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; background:#f5f5f5; margin:0; padding:20px; }
+        .trainer-card { background:#fff; padding:20px; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.1); display:flex; gap:20px; }
+        .trainer-card img { width:150px; height:150px; object-fit:cover; border-radius:50%; }
+        .messages { margin-top:30px; }
+        .message { background:#eee; padding:10px; border-radius:8px; margin-bottom:10px; }
+        textarea { width:100%; padding:10px; border-radius:8px; margin-bottom:10px; }
+        button { padding:10px 20px; border:none; border-radius:8px; background:#ff4500; color:white; cursor:pointer; }
+    </style>
+</head>
+<body>
+
+<div class="trainer-card">
+    {% if trainer.get_photo %}
+        <img src="{{ trainer.get_photo }}" alt="{{ trainer.name }}">
+    {% endif %}
+    <div>
+        <h2>{{ trainer.name }} ({{ trainer.rating }}⭐)</h2>
+        <p>{{ trainer.description }}</p>
+        <p><strong>Experience:</strong> {{ trainer.experience }} years</p>
+        {% if trainer.medals %}
+            <p><strong>Medals:</strong> {{ trainer.medals }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="messages">
+    <h3>Send a message to {{ trainer.name }}</h3>
+    <form method="POST">
+        {% csrf_token %}
+        <textarea name="content" placeholder="Write your message..." required></textarea>
+        <button type="submit">Send</button>
+    </form>
+
+    <h3>Messages:</h3>
+    {% for msg in messages %}
+        <div class="message">
+            <strong>{{ msg.sender.username }}:</strong> {{ msg.content }} <em>({{ msg.created_at }})</em>
+        </div>
+    {% empty %}
+        <p>No messages yet.</p>
+    {% endfor %}
+</div>
+
+<a href="{% url 'index' %}">← Back to Home</a>
+
+</body>
+</html>

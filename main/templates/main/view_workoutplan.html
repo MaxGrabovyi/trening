@@ -1,0 +1,15 @@
+{% extends "main/base.html" %}
+
+{% block title %}{{ plan.name }}{% endblock %}
+
+{% block content %}
+<h2>{{ plan.name }}</h2>
+<p>{{ plan.description }}</p>
+<ul>
+    {% for exercise in plan.exercises.all %}
+    <li>{{ exercise.name }} - {{ exercise.sets }} sets x {{ exercise.reps }} reps</li>
+    {% endfor %}
+</ul>
+<a href="{% url 'index' %}">Back to home</a>
+{% endblock %}
+
