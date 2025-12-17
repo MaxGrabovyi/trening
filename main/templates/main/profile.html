@@ -13,6 +13,112 @@
         .edit-btn { display:inline-block; margin-top:10px; padding:8px 15px; background:#28a745; color:white; border-radius:6px; text-decoration:none; }
         .trainer-card { background:#eee; padding:10px; border-radius:8px; margin-bottom:10px; }
         .message { background:#ddd; padding:10px; border-radius:8px; margin-bottom:5px; }
+    
+        .relations-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    font-size: 12px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.user-circle {
+    background: #28a745;
+}
+
+.trainer-circle {
+    background: #6c757d;
+}
+
+.circle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+}
+
+.circle::after {
+    content: attr(data-name);
+    position: absolute;
+    bottom: 75px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.85);
+    color: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.circle::before {
+    content: "";
+    position: absolute;
+    bottom: 65px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 6px;
+    border-style: solid;
+    border-color: rgba(0,0,0,0.85) transparent transparent transparent;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.circle:hover::after,
+.circle:hover::before {
+    opacity: 1;
+}
+
+.relation-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+}
+
+.arrow {
+    font-size: 22px;
+    color: #333;
+}
+
+
+
+.relation-item {
+    position: relative;
+}
+
+.relation-item::before {
+    content: "➜";
+    position: absolute;
+    left: -30px; 
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 22px;
+    color: #333;
+}
+
+.relation-item .circle {
+    margin-left: 1px;
+}
+
+
     </style>
 </head>
 <body>
@@ -21,30 +127,66 @@
     <h2>Profile: {{ user.username }}</h2>
     <p><strong>Email:</strong> {{ user.email }}</p>
 
-    <!-- Кнопка редагування профілю -->
     <a href="{% url 'edit_profile' %}" class="edit-btn">Edit Profile</a>
 
     <div class="section">
-        <h3>Trainers you collaborated with:</h3>
-        {% for trainer in trainers_collab %}
-            <div class="trainer-card">
-                <a href="{% url 'trainer_detail' trainer.id %}">{{ trainer.name }}</a>
-            </div>
-        {% empty %}
-            <p>You haven't collaborated with any trainers yet.</p>
-        {% endfor %}
-    </div>
+    <h3 style="text-align:center;">Your Relations</h3>
 
-    <div class="section">
-        <h3>Your messages:</h3>
-        {% for msg in messages %}
-            <div class="message">
+    <div class="relations-container">
+
+        <div class="circle user-circle">
+            {{ user.username }}
+        </div>
+
+        {% if trainers_collab %}
+            {% for trainer in trainers_collab %}
+                <a href="{% url 'trainer_detail' trainer.id %}" class="relation-item">
+                    <div class="circle trainer-circle" data-name="{{ trainer.name }}">
+                        {{ trainer.name|slice:":2"|upper }}
+                    </div>
+                </a>
+            {% endfor %}
+        {% else %}
+            <p style="text-align:center;">No relations yet</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="section" style="margin-top:30px;">
+    <h3>Your Training Bookings</h3>
+    {% if trainer_bookings %}
+        {% for trainer, bookings in trainer_bookings.items %}
+            <div class="trainer-card">
+                <h4>{{ trainer.name }}</h4>
+                {% if bookings %}
+                    <ul>
+                        {% for booking in bookings %}
+                            <li>{{ booking.date }} at {{ booking.time }} ({{ booking.get_status_display }})</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No bookings yet.</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>You have no bookings yet.</p>
+    {% endif %}
+</div>
+
+<div class="section">
+    <h3>Your reviews:</h3>
+    {% if reviews %}
+        {% for msg in reviews %}
+            <div class="reviews">
                 To <strong>{{ msg.trainer.name }}</strong>: {{ msg.content }} <em>({{ msg.created_at }})</em>
             </div>
-        {% empty %}
-            <p>No messages sent yet.</p>
         {% endfor %}
-    </div>
+    {% else %}
+        <p>No reviews sent yet.</p>
+    {% endif %}
+</div>
+
 
     <a href="{% url 'logout' %}" class="logout-btn">Logout</a>
 </div>

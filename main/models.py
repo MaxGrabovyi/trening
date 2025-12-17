@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 
 class Trainer(models.Model):
     name = models.CharField(max_length=100)
+    users = models.ManyToManyField(User, related_name="trainers_collab")    
     description = models.TextField()
     experience = models.IntegerField()
     medals = models.CharField(max_length=255, blank=True)
@@ -52,3 +53,20 @@ class Message(models.Model):
     def __str__(self):
         return f"{self.sender.username} → {self.trainer.name}"
     
+
+class Booking(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='bookings')
+    trainer = models.ForeignKey(Trainer, on_delete=models.CASCADE, related_name='bookings')
+    date = models.DateField()
+    time = models.TimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('confirmed', 'Confirmed'),
+        ('cancelled', 'Cancelled')
+    ]
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+
+    def __str__(self):
+        return f"{self.user.username} → {self.trainer.name} on {self.date} at {self.time}"

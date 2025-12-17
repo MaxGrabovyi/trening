@@ -20,8 +20,12 @@ class ExerciseInline(admin.StackedInline):
 
 @admin.register(WorkoutPlan)
 class WorkoutPlanAdmin(admin.ModelAdmin):
-    list_display = ('name', 'description', 'view_link')
+    list_display = ('name', 'short_description', 'view_link')
     inlines = [ExerciseInline]
+
+    def short_description(self, obj):
+        return obj.description[:50] + '...' if len(obj.description) > 50 else obj.description
+    short_description.short_description = 'Description'
 
     def view_link(self, obj):
         url = reverse('admin:main_workoutplan_change', args=[obj.id])

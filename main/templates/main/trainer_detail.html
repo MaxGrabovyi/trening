@@ -30,21 +30,33 @@
 </div>
 
 <div class="messages">
-    <h3>Send a message to {{ trainer.name }}</h3>
+    <h3>Send a reviews to {{ trainer.name }}</h3>
     <form method="POST">
         {% csrf_token %}
-        <textarea name="content" placeholder="Write your message..." required></textarea>
+        <textarea name="content" placeholder="Write your reviews..." required></textarea>
         <button type="submit">Send</button>
     </form>
 
-    <h3>Messages:</h3>
+    <h3>Reviews:</h3>
     {% for msg in messages %}
         <div class="message">
             <strong>{{ msg.sender.username }}:</strong> {{ msg.content }} <em>({{ msg.created_at }})</em>
         </div>
     {% empty %}
-        <p>No messages yet.</p>
+        <p>No reviews yet.</p>
     {% endfor %}
+
+    <div class="booking" style="margin-top:30px;">
+    <h3>Writeгfor your trening</h3>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" style="padding:10px 20px; background:green; color:white; border:none; border-radius:8px; cursor:pointer;">
+            Write
+        </button>
+    </form>
+</div>
+
 </div>
 
 <a href="{% url 'index' %}">← Back to Home</a>

@@ -100,10 +100,11 @@
     <div style="border:1px solid #ccc; border-radius:10px; padding:15px; width:220px; box-shadow:0 2px 5px rgba(0,0,0,0.1);">
         <h3>{{ plan.name }}</h3>
         <p>{{ plan.description|truncatewords:15 }}</p>
-        <a href="{% url 'view_workoutplan' plan.id %}"
-           style="padding:5px 10px; background-color:blue; color:white; text-decoration:none; border-radius:5px;">
-            Details
-        </a>
+       <a href="{% url 'view_workoutplan' plan.id %}"
+   style="padding:5px 10px; background-color:blue; color:white; text-decoration:none; border-radius:5px;">
+    Details
+</a>
+
     </div>
     {% empty %}
     <p>There are no workout plans yet.</p>

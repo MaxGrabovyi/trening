@@ -3,13 +3,24 @@
 {% block title %}{{ plan.name }}{% endblock %}
 
 {% block content %}
-<h2>{{ plan.name }}</h2>
-<p>{{ plan.description }}</p>
-<ul>
-    {% for exercise in plan.exercises.all %}
-    <li>{{ exercise.name }} - {{ exercise.sets }} sets x {{ exercise.reps }} reps</li>
-    {% endfor %}
-</ul>
-<a href="{% url 'index' %}">Back to home</a>
-{% endblock %}
+<div style="max-width:800px; margin: 20px auto; padding:20px; background:white; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+    <h1>{{ plan.name }}</h1>
+    <p>{{ plan.description }}</p>
 
+    <h2>Exercises:</h2>
+    <ul>
+        {% for exercise in plan.exercises.all %}
+        <li>
+            <strong>{{ exercise.name }}</strong> — {{ exercise.sets }} sets x {{ exercise.reps }} reps
+            {% if exercise.description %}
+            <p>{{ exercise.description }}</p>
+            {% endif %}
+        </li>
+        {% empty %}
+        <li>No exercises added yet.</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{% url 'index' %}" style="padding:8px 15px; background:#007bff; color:white; text-decoration:none; border-radius:5px;">Back</a>
+</div>
+{% endblock %}

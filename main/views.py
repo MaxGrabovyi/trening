@@ -10,6 +10,10 @@ from django.contrib.auth.forms import UserCreationForm
 from .forms import ProfileForm, CustomUserCreationForm
 from django.db.models import Q
 from django.db.models.query import QuerySet
+from .forms import BookingForm
+from .forms import Booking
+from django.utils import timezone
+from datetime import datetime
 
 
 def filter_by_name(request, queryset):
@@ -85,17 +89,29 @@ def trainer_detail(request, trainer_id):
     messages_list = trainer.messages.all().order_by('-created_at')
 
     if request.method == "POST":
-        content = request.POST.get("content")
-        if content:
-            Message.objects.create(sender=request.user, trainer=trainer, content=content)
-            messages.success(request, "Повідомлення відправлено!")
-            return redirect('trainer_detail', trainer_id=trainer.id)
+        if "content" in request.POST:  # відгук
+            content = request.POST.get("content")
+            if content:
+                Message.objects.create(sender=request.user, trainer=trainer, content=content)
+                messages.success(request, "massange send!")
+                return redirect('trainer_detail', trainer_id=trainer.id)
+        elif "date" in request.POST:
+            form = BookingForm(request.POST)
+            if form.is_valid():
+                booking = form.save(commit=False)
+                booking.user = request.user
+                booking.trainer = trainer
+                booking.save()
+                messages.success(request, "u have a trening on the time!")
+                return redirect('trainer_detail', trainer_id=trainer.id)
+    else:
+        form = BookingForm()
 
     return render(request, "main/trainer_detail.html", {
-    "trainer": trainer,
-    "messages": messages_list
+        "trainer": trainer,
+        "messages": messages_list,
+        "form": form
     })
-
 
 
 def login_page(request):
@@ -149,15 +165,34 @@ def register_page(request):
 
 @login_required(login_url='login')
 def profile(request):
-    user_messages = Message.objects.filter(sender=request.user).order_by('-created_at')
-    trainers_collab = Trainer.objects.filter(messages__sender=request.user).distinct()
-    
-    return render(request, 'main/profile.html', {
-    "user": request.user,
-    "messages": user_messages,
-    "trainers_collab": trainers_collab,
-    })
+    user = request.user
+    now = timezone.now()
 
+    trainer_bookings = {}
+    trainers_collab = []
+
+    for trainer in Trainer.objects.filter(bookings__user=user).distinct():
+        all_bookings = trainer.bookings.filter(user=user)
+
+        future_bookings = []
+        for b in all_bookings:
+            booking_datetime = datetime.combine(b.date, b.time)
+            booking_datetime = timezone.make_aware(booking_datetime)
+            if booking_datetime >= now:
+                future_bookings.append(b)
+
+        if future_bookings:
+            trainers_collab.append(trainer)
+            trainer_bookings[trainer] = future_bookings
+
+    reviews = Message.objects.filter(sender=user).order_by('-created_at')
+
+    return render(request, 'main/profile.html', {
+        'user': user,
+        'trainers_collab': trainers_collab,
+        'trainer_bookings': trainer_bookings,
+        'reviews': reviews
+    })
 
 
 @login_required(login_url='login')
